@@ -1,0 +1,12 @@
+---
+// Logotipo original de la doctora (versión oscura, para fondos claros).
+import { Image } from 'astro:assets';
+import logo from '../assets/marca/logo.png';
+import monograma from '../assets/marca/monograma.png';
+import nombre from '../assets/marca/nombre.png';
+interface Props { variante?: 'completa' | 'horizontal' }
+const { variante = 'horizontal' } = Astro.props;
+---
+{variante === 'completa'
+  ? <Image class="marca completa" src={logo} alt="Dra. Iria Busto" width={560} quality={95} />
+  : <span class="marca horizontal"><Image src={monograma} alt="" width={330} quality={95} loading="eager" /><Image class="letras" src={nombre} alt="" width={620} quality={95} loading="eager" /></span>}

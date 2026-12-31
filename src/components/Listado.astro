@@ -1,0 +1,47 @@
+---
+import Tarjeta from './Tarjeta.astro';
+import { getCategorias, type Articulo } from '../lib/contenido';
+interface Props { articulos: Articulo[]; actual?: string }
+const { articulos, actual } = Astro.props;
+const cats = await getCategorias();
+---
+<div class="herramientas">
+  <form role="search" action="/articulos/" class="buscador">
+    <label for="q">Buscar en los artículos</label>
+    <input id="q" name="q" type="search" autocomplete="off" />
+  </form>
+  <nav aria-label="Temas">
+    <ul>
+      <li><a href="/articulos/" aria-current={!actual ? 'page' : undefined}>Todos</a></li>
+      {cats.map((c) => <li><a href={`/articulos/categoria/${c.id}/`} aria-current={actual === c.id ? 'page' : undefined}>{c.data.nombre}</a></li>)}
+    </ul>
+  </nav>
+</div>
+<p class="estado" role="status" aria-live="polite"></p>
+<div class="listado">
+  {articulos.map((a, i) => <Tarjeta articulo={a} nivel="h2" prioridad={i < 2} />)}
+</div>
+{articulos.length === 0 && <p>Todavía no hay artículos sobre este tema. <a href="/articulos/">Ver todos</a></p>}
+<script>
+  const campo = document.querySelector<HTMLInputElement>('#q')!;
+  const estado = document.querySelector<HTMLElement>('.estado')!;
+  const tarjetas = [...document.querySelectorAll<HTMLElement>('.listado .tarjeta')];
+  const llano = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  let indice: Promise<Record<string, string>> | undefined;
+  const cargar = () => (indice ??= fetch('/buscar.json').then((r) => r.json()).then((d) => Object.fromEntries(Object.entries(d).map(([k, v]) => [k, llano(v as string)]))).catch(() => Object.fromEntries(tarjetas.map((t) => [t.dataset.id, llano(t.textContent ?? '')]))));
+  const buscar = async () => {
+    const palabras = llano(campo.value).split(/\s+/).filter(Boolean);
+    const datos = palabras.length ? await cargar() : {};
+    let n = 0;
+    for (const t of tarjetas) {
+      const ok = palabras.every((p) => (datos[t.dataset.id!] ?? '').includes(p));
+      t.hidden = !ok; if (ok) n++;
+    }
+    estado.textContent = !palabras.length ? '' : n ? `${n} ${n === 1 ? 'artículo' : 'artículos'} para «${campo.value.trim()}»` : `Nada sobre «${campo.value.trim()}». Prueba con otra palabra o mira todos los temas.`;
+  };
+  campo.addEventListener('focus', cargar, { once: true });
+  campo.addEventListener('input', buscar);
+  campo.form!.addEventListener('submit', (e) => { e.preventDefault(); buscar(); });
+  const q = new URLSearchParams(location.search).get('q');
+  if (q) { campo.value = q; buscar(); }
+</script>

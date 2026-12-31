@@ -1,0 +1,22 @@
+---
+import Base from '../layouts/Base.astro';
+import inicio from '../content/ajustes/inicio.json';
+import { getArticulos, getDiccionario, liso, realce } from '../lib/contenido';
+const terminos = await getDiccionario();
+const articulos = Object.fromEntries((await getArticulos()).map((a) => [a.id, a.data]));
+const datos = { '@type': 'DefinedTermSet', name: liso(inicio.diccionario_titulo), hasDefinedTerm: terminos.map((t) => ({ '@type': 'DefinedTerm', name: t.data.termino, description: t.data.definicion })) };
+---
+<Base titulo="Diccionario médico a español" descripcion={inicio.diccionario} datos={[datos]}>
+  <div class="ancho pagina">
+    <h1 set:html={realce(inicio.diccionario_titulo)} />
+    <p class="grande">{inicio.diccionario}</p>
+    <dl class="diccionario">
+      {terminos.map((t) => (
+        <div id={t.id}>
+          <dt>{t.data.termino}</dt>
+          <dd><p>{t.data.definicion}</p>{articulos[t.data.articulo] && <p><a href={`/articulos/${t.data.articulo}/`}>Leer: {liso(articulos[t.data.articulo].titulo)}</a></p>}</dd>
+        </div>
+      ))}
+    </dl>
+  </div>
+</Base>

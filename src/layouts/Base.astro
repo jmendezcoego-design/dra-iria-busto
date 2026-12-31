@@ -1,0 +1,100 @@
+---
+import '@fontsource-variable/cormorant-garamond/wght.css';
+import '@fontsource-variable/cormorant-garamond/wght-italic.css';
+import '@fontsource-variable/inter/wght.css';
+import fSerif from '@fontsource-variable/cormorant-garamond/files/cormorant-garamond-latin-wght-normal.woff2?url';
+import fSans from '@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url';
+import '../styles/global.css';
+import Marca from '../components/Marca.astro';
+import general from '../content/ajustes/general.json';
+import empresas from '../content/ajustes/empresas.json';
+import redes from '../content/ajustes/redes.json';
+
+interface Props { titulo?: string; descripcion?: string; imagen?: string; noindex?: boolean; datos?: object[]; tipo?: string; portada?: boolean }
+const { titulo, descripcion = general.descripcion, imagen = '/compartir.jpg', noindex = false, datos = [], tipo = 'website', portada = false } = Astro.props;
+const completo = titulo && titulo !== general.nombre ? `${titulo} | ${general.nombre}` : `${general.nombre} | ${general.lema}`;
+const url = new URL(Astro.url.pathname, Astro.site);
+const oculto = noindex || !general.sitio_publico;
+const nav = [['/articulos/', 'Artículos'], ['/diccionario/', 'Diccionario'], ...(empresas.activa ? [['/empresas/', 'Empresas']] : []), ['/sobre/', 'Sobre mí'], ['/contacto/', 'Contacto']];
+const ruta = Astro.url.pathname;
+const otras = redes.otras as { nombre: string; enlace: string }[];
+---
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{completo}</title>
+    <meta name="description" content={descripcion} />
+    {oculto && <meta name="robots" content="noindex" />}
+    <script is:inline>
+      // Decide antes de pintar si habrá 3D, para que la página no salte
+      try {
+        const c = document.createElement('canvas').getContext('webgl2');
+        if (c && !navigator.connection?.saveData) document.documentElement.classList.add('con-3d');
+        c?.getExtension('WEBGL_lose_context')?.loseContext();
+      } catch {}
+    </script>
+    <link rel="canonical" href={url} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta name="theme-color" content="#E1EBF6" />
+    <meta property="og:type" content={tipo} />
+    <meta property="og:title" content={titulo ?? general.nombre} />
+    <meta property="og:description" content={descripcion} />
+    <meta property="og:url" content={url} />
+    <meta property="og:image" content={new URL(imagen, Astro.site)} />
+    <meta property="og:locale" content="es_ES" />
+    <meta property="og:site_name" content={general.nombre} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preload" href={fSerif} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={fSans} as="font" type="font/woff2" crossorigin />
+    {datos.map((d) => <script is:inline type="application/ld+json" set:html={JSON.stringify({ '@context': 'https://schema.org', ...d }).replace(/</g, '\\u003c')} />)}
+  </head>
+  <body class:list={{ portada }}>
+    <a class="saltar" href="#contenido">Saltar al contenido</a>
+    <header class="cabecera">
+      <a class="nombre" href="/"><Marca /><span class="solo-lector">{general.nombre}</span></a>
+      <button class="abrir-menu" aria-expanded="false" aria-controls="menu">Menú</button>
+      <nav id="menu" aria-label="Principal">
+        <ul>{nav.map(([href, t]) => <li><a href={href} aria-current={ruta.startsWith(href) ? 'page' : undefined}>{t}</a></li>)}</ul>
+      </nav>
+    </header>
+    <main id="contenido" tabindex="-1"><slot /></main>
+    <footer class="pie">
+      <div class="pie-marca">
+        <Marca variante="completa" />
+        <div><p class="lema">{general.lema}</p><p>{general.aviso_breve}</p></div>
+      </div>
+      <nav aria-label="Pie de página">
+        <ul>
+          {nav.map(([href, t]) => <li><a href={href}>{t}</a></li>)}
+          <li><a href={redes.instagram} rel="me noopener">Instagram</a></li>
+          {otras.map((r) => <li><a href={r.enlace} rel="me noopener">{r.nombre}</a></li>)}
+        </ul>
+        <ul>
+          <li><a href="/legal/aviso-educativo/">Aviso sobre el contenido</a></li>
+          <li><a href="/legal/privacidad/">Privacidad</a></li>
+          <li><a href="/legal/cookies/">Cookies</a></li>
+          <li><a href="/legal/aviso-legal/">Aviso legal</a></li>
+          <li><button type="button" data-preferencias>Preferencias de cookies</button></li>
+        </ul>
+      </nav>
+    </footer>
+    <dialog id="preferencias" aria-labelledby="pref-t">
+      <form method="dialog">
+        <h2 id="pref-t">Preferencias de cookies</h2>
+        <p>Esta web no usa cookies de analítica ni de publicidad. Lo único opcional es el contenido de Instagram, que puede instalar las suyas.</p>
+        <label><input type="checkbox" /> Mostrar publicaciones de Instagram dentro de la web</label>
+        <p class="acciones"><button class="boton" value="guardar">Guardar preferencias</button><button class="enlace" value="cancelar">Cancelar</button></p>
+      </form>
+    </dialog>
+    <script>
+      import '../scripts/privacidad.ts';
+      const b = document.querySelector<HTMLButtonElement>('.abrir-menu')!;
+      const cab = document.querySelector('.cabecera')!;
+      const poner = (v: boolean) => { b.setAttribute('aria-expanded', String(v)); b.textContent = v ? 'Cerrar' : 'Menú'; cab.classList.toggle('abierta', v); };
+      b.addEventListener('click', () => poner(b.getAttribute('aria-expanded') !== 'true'));
+      addEventListener('keydown', (e) => { if (e.key === 'Escape' && cab.classList.contains('abierta')) { poner(false); b.focus(); } });
+    </script>
+  </body>
+</html>

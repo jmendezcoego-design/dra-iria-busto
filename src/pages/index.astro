@@ -1,0 +1,123 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Escultura from '../components/Escultura.astro';
+import Escena3D from '../components/Escena3D.astro';
+import Tarjeta from '../components/Tarjeta.astro';
+import Retrato from '../components/Retrato.astro';
+import Aviso from '../components/Aviso.astro';
+import detalle from '../assets/escultura/detalle.webp';
+import inicio from '../content/ajustes/inicio.json';
+import empresas from '../content/ajustes/empresas.json';
+import equipo from '../assets/escultura/equipo.webp';
+import redes from '../content/ajustes/redes.json';
+import general from '../content/ajustes/general.json';
+import { getEntry } from 'astro:content';
+import { getArticulos, getCategorias, getDiccionario, getImagen, realce } from '../lib/contenido';
+
+const articulos = await getArticulos();
+const [principal, ...resto] = articulos;
+const categorias = await getCategorias();
+const dic = await getDiccionario();
+const muestraDic = ['ferritina', 'miocinas', 'glicacion'].map((id) => dic.find((d) => d.id === id)).filter((d) => d !== undefined);
+const terminos = muestraDic.length ? muestraDic : dic.slice(0, 3);
+const sobre = (await getEntry('paginas', 'sobre'))!;
+const publicaciones = redes.publicaciones as { imagen?: string; alt?: string; texto?: string; enlace: string }[];
+const incrustar = (u: string) => u.replace(/[?#].*$/, '').replace(/\/?$/, '/embed/');
+const persona = { '@type': 'Person', name: general.nombre, url: new URL('/sobre/', Astro.site), sameAs: [redes.instagram] };
+---
+<Base portada datos={[{ '@type': 'WebSite', name: general.nombre, url: Astro.site, inLanguage: 'es', description: general.descripcion, about: persona }]}>
+  <div class="pista"><section class="hero">
+    <Escultura />
+    <div class="hero-texto">
+      <div class="uno">
+        <h1 set:html={realce(inicio.titular)} />
+        <p>{inicio.entradilla}</p>
+        <a class="boton" href="/articulos/">{inicio.boton}</a>
+      </div>
+      <div class="dos">
+        <h2 set:html={realce(inicio.capas_titulo)} />
+        <p>{inicio.capas}</p>
+      </div>
+    </div>
+  </section></div>
+
+  <section class="presentacion ancho">
+    <Retrato foto={sobre.data.foto} alt={sobre.data.foto_alt} />
+    <div>
+      <h2 set:html={realce(inicio.presentacion_titulo)} />
+      <p class="grande">{inicio.presentacion}</p>
+      <p class="credenciales">{inicio.credenciales}</p>
+      <p><a href="/sobre/">Más sobre mí</a></p>
+    </div>
+  </section>
+
+  {principal && (
+    <section class="lecturas ancho" aria-labelledby="t-lecturas">
+      <h2 id="t-lecturas" set:html={realce(inicio.lecturas_titulo)} />
+      <Tarjeta articulo={principal} clase="principal" sizes="(min-width: 900px) 60vw, 92vw" />
+      <div class="resto">{resto.slice(0, 3).map((a) => <Tarjeta articulo={a} sizes="(min-width: 900px) 30vw, 92vw" />)}</div>
+      <p><a href="/articulos/">Ver todos los artículos</a></p>
+    </section>
+  )}
+
+  <section class="temas ancho" aria-labelledby="t-temas">
+    <h2 id="t-temas" set:html={realce(inicio.temas_titulo)} />
+    <ul>
+      {categorias.map((c) => (
+        <li><a href={`/articulos/categoria/${c.id}/`}><span class="tema">{c.data.nombre}</span><span class="desc">{c.data.descripcion}</span></a></li>
+      ))}
+    </ul>
+  </section>
+
+  {terminos.length > 0 && (
+    <section class="dic-portada" aria-labelledby="t-dic">
+      <div class="ancho">
+        <div><h2 id="t-dic" set:html={realce(inicio.diccionario_titulo)} /><p class="grande">{inicio.diccionario}</p><p><a href="/diccionario/">Abrir el diccionario</a></p></div>
+        <dl>{terminos.map((t) => <div><dt>{t.data.termino}</dt><dd>{t.data.definicion}</dd></div>)}</dl>
+      </div>
+    </section>
+  )}
+
+  <section class="proposito">
+    <Image src={detalle} alt="" widths={[600, 1000, 1440]} sizes="(min-width: 900px) 42vw, 100vw" />
+    <div>
+      <h2 set:html={realce(inicio.proposito_titulo)} />
+      <p class="grande">{inicio.proposito}</p>
+      <dl>{inicio.principios.map((p) => <div><dt>{p.titulo}</dt><dd>{p.texto}</dd></div>)}</dl>
+      <Aviso />
+    </div>
+  </section>
+
+  {empresas.activa && (
+    <section class="franja-empresas ancho">
+      <div>
+        <h2 set:html={realce(empresas.titular)} />
+        <p class="grande">{empresas.servicios_texto}</p>
+        <a class="boton" href="/empresas/">Ver talleres para empresas</a>
+      </div>
+      <Escena3D modelo="equipo"><Image src={equipo} alt="" widths={[600, 1000, 1440]} sizes="(min-width: 900px) 50vw, 92vw" /></Escena3D>
+    </section>
+  )}
+
+  <section class="redes ancho">
+    <div>
+      <h2 set:html={realce(redes.titulo)} />
+      <p class="grande">{redes.texto}</p>
+      <a class="boton" href={redes.instagram} rel="me noopener">Seguir a {redes.instagram_usuario}</a>
+    </div>
+    {publicaciones.length ? (
+      <ul class="publicaciones">
+        {publicaciones.slice(0, 3).map((p) => {
+          const img = getImagen(p.imagen);
+          return (
+            <li>
+              {img ? <a href={p.enlace} rel="noopener"><Image src={img} alt={p.alt || p.texto || 'Publicación de Instagram'} widths={[360, 640]} sizes="(min-width: 900px) 20vw, 80vw" />{p.texto && <span>{p.texto}</span>}</a>
+                : <div class="hueco" data-instagram={incrustar(p.enlace)}><p>Esta publicación se carga desde Instagram, que puede instalar cookies.</p><button class="boton" type="button">Mostrar publicaciones</button><a href={p.enlace} rel="noopener">Verla en Instagram</a></div>}
+            </li>
+          );
+        })}
+      </ul>
+    ) : <p class="sin-publicaciones"><mark class="pendiente"><strong>Pendiente:</strong> elegir hasta tres publicaciones de Instagram desde el panel de edición</mark></p>}
+  </section>
+</Base>

@@ -1,0 +1,229 @@
+# Panel de edición. Antes de publicar: cambia «repo» por USUARIO/REPOSITORIO.
+backend:
+  name: github
+  repo: jmendezcoego-design/dra-iria-busto
+  branch: main
+local_backend: true
+locale: es
+publish_mode: simple
+media_folder: src/assets/media
+public_folder: ../../assets/media
+slug: { encoding: ascii, clean_accents: true }
+
+collections:
+  - name: articulos
+    label: Artículos
+    label_singular: Artículo
+    folder: src/content/articulos
+    create: true
+    slug: '{{slug}}'
+    identifier_field: titulo
+    summary: '{{titulo}}'
+    sortable_fields: [fecha, titulo]
+    editor: { preview: false }
+    fields:
+      - { name: titulo, label: Título, widget: string, hint: 'Entre *asteriscos*, lo que quieras en cursiva dorada.' }
+      - { name: introduccion, label: Introducción, widget: text, hint: Una o dos frases. Aparece en los listados y en Google. }
+      - { name: categoria, label: Categoría, widget: relation, collection: categorias, search_fields: [nombre], value_field: '{{slug}}', display_fields: [nombre] }
+      - { name: fecha, label: Fecha de publicación, widget: datetime, default: '{{now}}', date_format: DD/MM/YYYY, time_format: false, format: YYYY-MM-DD }
+      - { name: revisado, label: Última revisión médica, widget: datetime, date_format: DD/MM/YYYY, time_format: false, format: YYYY-MM-DD, required: false, default: '', hint: Déjalo vacío si aún no se ha revisado. }
+      - { name: tipo, label: Tipo de texto, widget: select, default: evidencia, options: [{ label: Basado en estudios y fuentes, value: evidencia }, { label: Opinión profesional, value: opinion }] }
+      - { name: imagen, label: Imagen principal, widget: image, required: false }
+      - { name: imagen_alt, label: Descripción de la imagen, widget: string, required: false, hint: Qué se ve. La leen las personas que usan lector de pantalla. }
+      - name: modelo
+        label: Pieza en 3D
+        widget: select
+        required: false
+        hint: Sustituye a la imagen dentro del artículo por una pieza que se puede girar. Si cambias la imagen por otra tuya, déjalo vacío.
+        options:
+          - { label: Glóbulos rojos, value: hematies }
+          - { label: Fibras de colágeno, value: colageno }
+          - { label: Dos formas que se escuchan, value: dialogo }
+          - { label: Músculo, value: fibras }
+          - { label: Una esfera entre muchas, value: perlas }
+          - { label: Uvas, value: uvas }
+      - { name: claves, label: Lo esencial, label_singular: Idea clave, widget: list, required: false, field: { name: clave, label: Idea clave, widget: string } }
+      - { name: body, label: Texto, widget: markdown, hint: 'Usa «Título 2» para los apartados. Para citar una fuente escribe su número entre corchetes: [1]' }
+      - name: evidencia
+        label: Lo que dice la ciencia
+        label_singular: Afirmación
+        widget: list
+        required: false
+        summary: '{{nivel}}: {{texto}}'
+        fields:
+          - { name: nivel, label: Nivel, widget: select, options: [{ label: Demostrado, value: demostrado }, { label: Se asocia, value: asocia }, { label: En estudio, value: estudio }] }
+          - { name: texto, label: Texto, widget: text }
+      - { name: cuando_consultar, label: Cuándo consultar, widget: text, required: false }
+      - name: referencias
+        label: Referencias
+        label_singular: Referencia
+        widget: list
+        required: false
+        hint: El orden de la lista es el número de cada cita.
+        summary: '{{cita}}'
+        fields:
+          - { name: cita, label: Cita completa, widget: text }
+          - { name: enlace, label: Enlace (mejor DOI), widget: string, required: false }
+      - { name: destacado, label: Destacar en la portada, widget: boolean, default: false, required: false }
+      - { name: borrador, label: Borrador (no se publica), widget: boolean, default: true, required: false }
+      - { name: por_revisar, label: Pendiente de revisión de la doctora, widget: boolean, default: false, required: false, hint: Desactívalo solo cuando la doctora haya revisado y hecho suyo el texto. }
+
+  - name: categorias
+    label: Categorías
+    label_singular: Categoría
+    folder: src/content/categorias
+    create: true
+    extension: json
+    format: json
+    identifier_field: nombre
+    slug: '{{slug}}'
+    summary: '{{nombre}}'
+    editor: { preview: false }
+    fields:
+      - { name: nombre, label: Nombre, widget: string }
+      - { name: descripcion, label: Descripción, widget: string, required: false }
+      - { name: orden, label: Orden, widget: number, value_type: int, default: 10 }
+
+  - name: diccionario
+    label: Diccionario
+    label_singular: Término
+    folder: src/content/diccionario
+    create: true
+    extension: json
+    format: json
+    identifier_field: termino
+    slug: '{{slug}}'
+    summary: '{{termino}}'
+    editor: { preview: false }
+    fields:
+      - { name: termino, label: Término, widget: string }
+      - { name: definicion, label: En español, widget: text }
+      - { name: articulo, label: Artículo relacionado, widget: relation, collection: articulos, search_fields: [titulo], value_field: '{{slug}}', display_fields: [titulo], required: false }
+
+  - name: doctora
+    label: La doctora
+    editor: { preview: false }
+    files:
+      - name: sobre
+        label: Biografía y datos profesionales
+        file: src/content/paginas/sobre.md
+        fields:
+          - { name: titulo, label: Nombre, widget: string }
+          - { name: entradilla, label: Frase de presentación, widget: text, required: false }
+          - { name: foto, label: Fotografía, widget: image, required: false }
+          - { name: foto_alt, label: Descripción de la fotografía, widget: string, required: false }
+          - { name: numero_colegiado, label: Número de colegiada, widget: string, required: false }
+          - { name: body, label: Biografía, widget: markdown }
+          - name: titulaciones
+            label: Formación
+            widget: list
+            required: false
+            summary: '{{titulo}}'
+            fields:
+              - { name: titulo, label: Título o puesto, widget: string }
+              - { name: lugar, label: Centro, widget: string, required: false }
+              - { name: anio, label: Año, widget: string, required: false }
+              - { name: enlace, label: Enlace para comprobarlo, widget: string, required: false }
+          - { name: experiencia, label: Experiencia, widget: list, required: false, field: { name: linea, label: Línea, widget: string } }
+          - { name: idiomas, label: Idiomas, widget: string, required: false }
+
+  - name: ajustes
+    label: Portada y ajustes
+    editor: { preview: false }
+    files:
+      - name: inicio
+        label: Textos de la portada
+        file: src/content/ajustes/inicio.json
+        fields:
+          - { name: titular, label: Titular, widget: string }
+          - { name: entradilla, label: Entradilla, widget: text }
+          - { name: boton, label: Texto del botón, widget: string }
+          - { name: capas_titulo, label: Título al abrirse la pieza 3D, widget: string }
+          - { name: capas, label: Texto al abrirse la pieza 3D, widget: text }
+          - { name: presentacion_titulo, label: Título de la presentación, widget: string }
+          - { name: presentacion, label: Presentación, widget: text }
+          - { name: credenciales, label: Credenciales, widget: string }
+          - { name: lecturas_titulo, label: Título de las lecturas, widget: string }
+          - { name: temas_titulo, label: Título de los temas, widget: string }
+          - { name: diccionario_titulo, label: Título del diccionario, widget: string }
+          - { name: diccionario, label: Texto del diccionario, widget: text }
+          - { name: proposito_titulo, label: Título del propósito, widget: string }
+          - { name: proposito, label: Propósito, widget: text }
+          - { name: principios, label: Principios, widget: list, summary: '{{titulo}}', fields: [{ name: titulo, label: Título, widget: string }, { name: texto, label: Texto, widget: text }] }
+      - name: empresas
+        label: Página para empresas
+        file: src/content/ajustes/empresas.json
+        fields:
+          - { name: activa, label: Mostrar en el menú y en la portada, widget: boolean, required: false }
+          - { name: titular, label: Titular, widget: string }
+          - { name: entradilla, label: Entradilla, widget: text }
+          - { name: boton, label: Texto del botón, widget: string }
+          - { name: problemas_titulo, label: Título de los problemas, widget: string }
+          - { name: problemas_texto, label: Texto de los problemas, widget: text }
+          - { name: problemas, label: Problemas, widget: list, summary: '{{titulo}}', fields: [{ name: titulo, label: Título, widget: string }, { name: texto, label: Texto, widget: text }] }
+          - { name: servicios_titulo, label: Título de la formación, widget: string }
+          - { name: servicios_texto, label: Texto de la formación, widget: text }
+          - { name: servicios, label: Formación, widget: list, summary: '{{titulo}}', fields: [{ name: titulo, label: Título, widget: string }, { name: texto, label: Texto, widget: text }] }
+          - { name: temas_titulo, label: Título de los talleres, widget: string }
+          - { name: temas, label: Talleres, widget: list, summary: '{{titulo}}', fields: [{ name: titulo, label: Título, widget: string }, { name: texto, label: Texto, widget: text }, { name: duracion, label: Duración, widget: string, required: false }] }
+          - { name: temas_nota, label: Nota bajo los talleres, widget: string }
+          - { name: pasos_titulo, label: Título de los pasos, widget: string }
+          - { name: pasos, label: Pasos, widget: list, summary: '{{titulo}}', fields: [{ name: titulo, label: Título, widget: string }, { name: texto, label: Texto, widget: text }] }
+          - { name: cierre_titulo, label: Título del cierre, widget: string }
+          - { name: cierre_texto, label: Texto del cierre, widget: text }
+      - name: redes
+        label: Instagram y otros perfiles
+        file: src/content/ajustes/redes.json
+        fields:
+          - { name: instagram, label: Enlace de Instagram, widget: string }
+          - { name: instagram_usuario, label: Usuario, widget: string }
+          - { name: titulo, label: Título, widget: string }
+          - { name: texto, label: Texto, widget: text }
+          - name: publicaciones
+            label: Publicaciones elegidas
+            widget: list
+            required: false
+            max: 3
+            hint: Con imagen se muestra al momento. Sin imagen se carga desde Instagram si la persona lo acepta.
+            fields:
+              - { name: enlace, label: Enlace a la publicación, widget: string }
+              - { name: imagen, label: Imagen, widget: image, required: false }
+              - { name: alt, label: Descripción de la imagen, widget: string, required: false }
+              - { name: texto, label: Texto breve, widget: string, required: false }
+          - { name: otras, label: Otros perfiles, widget: list, required: false, fields: [{ name: nombre, label: Nombre, widget: string }, { name: enlace, label: Enlace, widget: string }] }
+      - name: contacto
+        label: Contacto
+        file: src/content/ajustes/contacto.json
+        fields:
+          - { name: titulo, label: Título, widget: string }
+          - { name: texto, label: Texto, widget: text }
+          - { name: email, label: Correo, widget: string }
+          - { name: formulario_activo, label: Mostrar formulario, widget: boolean, required: false, hint: Actívalo cuando la política de privacidad esté completa. }
+          - { name: consulta_activa, label: Mostrar consulta médica, widget: boolean, required: false, hint: Solo si ofrece consulta. }
+          - { name: consulta_texto, label: Texto de la consulta, widget: text, required: false }
+          - { name: consulta_enlace, label: Enlace para pedir cita, widget: string, required: false }
+      - name: general
+        label: General
+        file: src/content/ajustes/general.json
+        fields:
+          - { name: nombre, label: Nombre de la web, widget: string }
+          - { name: lema, label: Lema, widget: string }
+          - { name: descripcion, label: Descripción para buscadores, widget: text }
+          - { name: aviso_breve, label: Aviso médico breve, widget: text }
+          - { name: sitio_publico, label: Visible en buscadores, widget: boolean, required: false, hint: Actívalo cuando no queden datos pendientes. }
+
+  - name: legales
+    label: Páginas legales
+    editor: { preview: false }
+    files:
+      - &legal
+        name: privacidad
+        label: Política de privacidad
+        file: src/content/paginas/privacidad.md
+        fields:
+          - { name: titulo, label: Título, widget: string }
+          - { name: revisado, label: Última revisión, widget: datetime, date_format: DD/MM/YYYY, time_format: false, format: YYYY-MM-DD, required: false, default: '' }
+          - { name: body, label: Texto, widget: markdown }
+      - { <<: *legal, name: cookies, label: Política de cookies, file: src/content/paginas/cookies.md }
+      - { <<: *legal, name: aviso-legal, label: Aviso legal, file: src/content/paginas/aviso-legal.md }
+      - { <<: *legal, name: aviso-educativo, label: Aviso sobre el contenido, file: src/content/paginas/aviso-educativo.md }

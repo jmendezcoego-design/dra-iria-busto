@@ -1,0 +1,20 @@
+---
+/* Pieza central. La imagen fija es un render de trazado de rayos (ver /escultura);
+   encima se dibuja el mismo modelo en directo (ver src/scripts/motor3d.ts). */
+import { getImage } from 'astro:assets';
+import Escena3D from './Escena3D.astro';
+import ancha from '../assets/escultura/hero.webp';
+import alta from '../assets/escultura/retrato.webp';
+const op = { format: 'webp' as const, quality: 88 };
+const [w, h] = await Promise.all([
+  getImage({ src: ancha, widths: [1000, 1440, 1920], ...op }),
+  getImage({ src: alta, widths: [480, 720, 1080], ...op }),
+]);
+---
+<Escena3D modelo="hero">
+  <picture>
+    <source media="(min-width: 800px)" srcset={w.srcSet.attribute} sizes="max(100vw, 178vh)" width="1920" height="1080" />
+    <img src={h.src} srcset={h.srcSet.attribute} sizes="100vw" width="1080" height="1440" fetchpriority="high" decoding="async"
+      alt="Escultura de capas de vidrio azul con bordes de oro, abiertas alrededor de un núcleo azul marino, sobre un plinto de piedra clara." />
+  </picture>
+</Escena3D>

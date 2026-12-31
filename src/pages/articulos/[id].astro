@@ -1,0 +1,84 @@
+---
+import { Image, getImage } from 'astro:assets';
+import { getEntry, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Escena3D from '../../components/Escena3D.astro';
+import Prosa from '../../components/Prosa.astro';
+import Tarjeta from '../../components/Tarjeta.astro';
+import Aviso from '../../components/Aviso.astro';
+import general from '../../content/ajustes/general.json';
+import { formatoFecha, getArticulos, getImagen, liso, minutos, realce, relacionados } from '../../lib/contenido';
+
+export async function getStaticPaths() {
+  const todos = await getArticulos();
+  return todos.map((a) => ({ params: { id: a.id }, props: { a, otros: relacionados(a, todos) } }));
+}
+const { a, otros } = Astro.props;
+const d = a.data;
+const titulo = liso(d.titulo);
+const NIVELES = { demostrado: 'Demostrado', asocia: 'Se asocia', estudio: 'En estudio' };
+const { Content, headings } = await render(a);
+const secciones = headings.filter((h) => h.depth === 2);
+const cat = await getEntry('categorias', d.categoria);
+const img = getImagen(d.imagen);
+const og = img && img.format !== 'svg' ? (await getImage({ src: img, width: 1200, format: 'jpg' })).src : undefined;
+const iso = (x: Date) => x.toISOString().slice(0, 10);
+const autora = { '@type': 'Person', name: general.nombre, url: new URL('/sobre/', Astro.site) };
+const datos = d.por_revisar ? [] : [
+  { '@type': 'Article', headline: titulo, description: d.introduccion, datePublished: iso(d.fecha), ...(d.revisado && { dateModified: iso(d.revisado) }),
+    author: autora, inLanguage: 'es', mainEntityOfPage: new URL(Astro.url.pathname, Astro.site), ...(og && { image: new URL(og, Astro.site) }),
+    citation: d.referencias.map((r) => ({ '@type': 'CreativeWork', name: r.cita, ...(r.enlace && { url: r.enlace }) })) },
+  { '@type': 'BreadcrumbList', itemListElement: [['Artículos', '/articulos/'], [titulo, Astro.url.pathname]].map(([name, p], i) => ({ '@type': 'ListItem', position: i + 1, name, item: new URL(p, Astro.site) })) },
+];
+---
+<Base titulo={titulo} descripcion={d.introduccion} imagen={og} tipo="article" noindex={d.por_revisar} datos={datos}>
+  <article class="articulo">
+    {d.por_revisar && <p class="cinta">Borrador adaptado de una publicación de Instagram de la Dra. Busto, con fuentes añadidas. Ella todavía no lo ha revisado.</p>}
+    <header class="ancho">
+      {cat && <p class="miga"><a href={`/articulos/categoria/${cat.id}/`}>{cat.data.nombre}</a></p>}
+      <h1 set:html={realce(d.titulo)} />
+      <p class="intro">{d.introduccion}</p>
+      <dl class="ficha">
+        <div><dt>Autoría</dt><dd>{d.por_revisar ? 'Adaptado de @drairiabusto' : <a href="/sobre/">{general.nombre}</a>}</dd></div>
+        <div><dt>Publicado</dt><dd><time datetime={iso(d.fecha)}>{formatoFecha(d.fecha)}</time></dd></div>
+        <div><dt>Última revisión</dt><dd>{d.revisado ? <time datetime={iso(d.revisado)}>{formatoFecha(d.revisado)}</time> : 'Pendiente de revisión médica'}</dd></div>
+        <div><dt>Tipo de texto</dt><dd>{d.tipo === 'opinion' ? 'Opinión profesional' : 'Basado en estudios y fuentes'}</dd></div>
+        <div><dt>Lectura</dt><dd>{minutos(a.body)} min</dd></div>
+      </dl>
+    </header>
+    {img && <div class="ancho">{d.modelo ? <Escena3D modelo={d.modelo}><Image class="portada-img" src={img} alt={d.imagen_alt} widths={[600, 1000, 1440]} sizes="(min-width: 1360px) 1240px, 92vw" loading="eager" fetchpriority="high" /></Escena3D> : <Image class="portada-img" src={img} alt={d.imagen_alt} widths={[600, 1000, 1440]} sizes="(min-width: 1360px) 1240px, 92vw" loading="eager" fetchpriority="high" />}</div>}
+    <div class="ancho cuerpo">
+      <aside>
+        {secciones.length > 1 && <nav aria-label="En este artículo"><p>En este artículo</p><ol>{secciones.map((h) => <li><a href={`#${h.slug}`}>{h.text}</a></li>)}</ol></nav>}
+      </aside>
+      <div class="columna">
+        {d.claves.length > 0 && <section class="claves" aria-labelledby="t-claves"><h2 id="t-claves">Lo esencial</h2><ul>{d.claves.map((c) => <li>{c}</li>)}</ul></section>}
+        <Prosa referencias={d.referencias.length}><Content /></Prosa>
+        {d.evidencia.length > 0 && (
+          <section class="evidencia" aria-labelledby="t-ev"><h2 id="t-ev">Lo que dice <em>la ciencia</em></h2>
+            <dl>{d.evidencia.map((e) => <div class={e.nivel}><dt>{NIVELES[e.nivel]}</dt><dd>{e.texto}</dd></div>)}</dl>
+          </section>
+        )}
+        {d.cuando_consultar && <section class="consultar"><h2>Cuándo consultar</h2><p>{d.cuando_consultar}</p></section>}
+        {d.referencias.length > 0 && (
+          <section class="referencias" aria-labelledby="t-ref"><h2 id="t-ref">Referencias</h2>
+            <ol>{d.referencias.map((r, i) => <li id={`ref-${i + 1}`}>{r.cita} {r.enlace && <a href={r.enlace} rel="noopener">Abrir la fuente<span class="oculto"> {i + 1}</span></a>}</li>)}</ol>
+          </section>
+        )}
+        <Aviso />
+        <p class="compartir"><button class="boton" type="button" data-compartir>Compartir artículo</button><span role="status"></span></p>
+      </div>
+    </div>
+  </article>
+  {otros.length > 0 && <section class="ancho relacionados"><h2>Seguir leyendo</h2><div class="listado">{otros.map((o) => <Tarjeta articulo={o} />)}</div></section>}
+</Base>
+<script>
+  const b = document.querySelector<HTMLButtonElement>('[data-compartir]')!;
+  const estado = b.nextElementSibling as HTMLElement;
+  b.addEventListener('click', async () => {
+    const url = document.querySelector<HTMLLinkElement>('link[rel=canonical]')!.href.replace(/^https?:\/\/[^/]+/, location.origin);
+    if (navigator.share) { try { await navigator.share({ title: document.title, url }); } catch { /* cancelado */ } return; }
+    try { await navigator.clipboard.writeText(url); estado.textContent = 'Enlace copiado'; }
+    catch { estado.textContent = `Copia este enlace: ${url}`; }
+  });
+</script>

@@ -1,0 +1,11 @@
+---
+import Base from '../../layouts/Base.astro';
+import Listado from '../../components/Listado.astro';
+import { getArticulos } from '../../lib/contenido';
+---
+<Base titulo="Artículos" descripcion="Todos los artículos de divulgación sobre salud, por temas y con buscador.">
+  <div class="ancho pagina">
+    <h1>Artículos</h1>
+    <Listado articulos={await getArticulos()} />
+  </div>
+</Base>

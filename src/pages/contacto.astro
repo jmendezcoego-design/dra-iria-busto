@@ -1,0 +1,41 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import dialogo from '../assets/escultura/detalle.webp';
+import c from '../content/ajustes/contacto.json';
+import redes from '../content/ajustes/redes.json';
+import { esPendiente, marcarTexto } from '../lib/contenido';
+---
+<Base titulo="Contacto" descripcion={c.texto}>
+  <div class="ancho pagina contacto">
+    <div>
+      <h1>{c.titulo}</h1>
+      <p class="grande">{c.texto}</p>
+      <dl class="canales">
+        <div><dt>Correo</dt><dd>{esPendiente(c.email) ? <Fragment set:html={marcarTexto(c.email)} /> : <a href={`mailto:${c.email}`}>{c.email}</a>}</dd></div>
+        <div><dt>Instagram</dt><dd><a href={redes.instagram} rel="me noopener">{redes.instagram_usuario}</a></dd></div>
+      </dl>
+      {c.consulta_activa && <section><h2>Consulta</h2><p>{c.consulta_texto}</p>{c.consulta_enlace && <a class="boton" href={c.consulta_enlace} rel="noopener">Pedir cita</a>}</section>}
+      {c.formulario_activo && (
+        <form class="formulario" name="contacto" method="POST" action="/gracias/" data-netlify="true" netlify-honeypot="web">
+          <h2>Escribir un mensaje</h2>
+          <input type="hidden" name="form-name" value="contacto" />
+          <p hidden><label>No rellenar <input name="web" tabindex="-1" autocomplete="off" /></label></p>
+          <p><label for="f-nombre">Nombre</label><input id="f-nombre" name="nombre" autocomplete="name" required /></p>
+          <p><label for="f-correo">Correo</label><input id="f-correo" name="correo" type="email" autocomplete="email" required /></p>
+          <p><label for="f-mensaje">Mensaje</label><textarea id="f-mensaje" name="mensaje" rows="6" required aria-describedby="f-aviso"></textarea></p>
+          <p id="f-aviso">No incluyas síntomas, diagnósticos ni otros datos de salud.</p>
+          <p class="casilla"><input id="f-ok" type="checkbox" required /><label for="f-ok">He leído y acepto la <a href="/legal/privacidad/">política de privacidad</a></label></p>
+          <p class="info-basica"><strong>Responsable:</strong> Iria Busto Cornide. <strong>Finalidad:</strong> responder a tu mensaje. <strong>Legitimación:</strong> tu consentimiento o tu solicitud de propuesta. <strong>Derechos:</strong> acceso, rectificación, supresión y otros, como se explica en la política de privacidad.</p>
+          <button class="boton">Enviar mensaje</button>
+        </form>
+      )}
+      <section class="limites">
+        <h2>Antes de escribir</h2>
+        <p>Por estos canales no se resuelven consultas médicas ni se interpretan pruebas. Por favor, no envíes datos de salud.</p>
+        <p>Los mensajes no se leen en tiempo real. Ante una urgencia, llama a los servicios de emergencia de tu zona. En la Unión Europea, el número es el 112.</p>
+      </section>
+    </div>
+    <Image src={dialogo} alt="" widths={[600, 1000, 1440]} sizes="(min-width: 900px) 45vw, 92vw" loading="eager" />
+  </div>
+</Base>

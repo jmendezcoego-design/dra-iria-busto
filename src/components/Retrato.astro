@@ -1,0 +1,12 @@
+---
+import { Image } from 'astro:assets';
+import { getImagen } from '../lib/contenido';
+interface Props { foto?: string; alt?: string; sizes?: string; prioridad?: boolean }
+const { foto, alt, sizes = '(min-width: 800px) 40vw, 90vw', prioridad = false } = Astro.props;
+const img = getImagen(foto);
+---
+<div class="retrato">
+  {img
+    ? <Image src={img} alt={alt || 'Dra. Iria Busto'} widths={[480, 800, 1200]} sizes={sizes} loading={prioridad ? 'eager' : 'lazy'} />
+    : <p><mark class="pendiente"><strong>Pendiente:</strong> fotografía profesional de la Dra. Iria Busto, en vertical (4:5)</mark></p>}
+</div>

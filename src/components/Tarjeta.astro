@@ -1,0 +1,22 @@
+---
+import { Image } from 'astro:assets';
+import { getEntry } from 'astro:content';
+import { realce, formatoFecha, getImagen, minutos, type Articulo } from '../lib/contenido';
+interface Props { articulo: Articulo; nivel?: 'h2' | 'h3'; clase?: string; prioridad?: boolean; sizes?: string }
+const { articulo: a, nivel: H = 'h3', clase = '', prioridad = false, sizes = '(min-width: 800px) 45vw, 92vw' } = Astro.props;
+const cat = await getEntry('categorias', a.data.categoria);
+const img = getImagen(a.data.imagen);
+---
+<article class:list={['tarjeta', clase]} data-id={a.id}>
+  {img && <Image src={img} alt="" widths={[400, 700, 1100, 1440]} sizes={sizes} loading={prioridad ? 'eager' : 'lazy'} />}
+  <div>
+    <H><a href={`/articulos/${a.id}/`} set:html={realce(a.data.titulo)} /></H>
+    <p class="intro">{a.data.introduccion}</p>
+    <p class="datos">
+      {cat && <span>{cat.data.nombre}</span>}
+      <span>{minutos(a.body)} min de lectura</span>
+      <time datetime={a.data.fecha.toISOString().slice(0, 10)}>{formatoFecha(a.data.fecha)}</time>
+    </p>
+    {a.data.por_revisar && <p class="nota-muestra">Pendiente de su revisión</p>}
+  </div>
+</article>

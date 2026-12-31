@@ -1,0 +1,26 @@
+{
+  "name": "dra-iria-busto",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "cms": "decap-server"
+  },
+  "dependencies": {
+    "@astrojs/sitemap": "^3.7.8",
+    "@fontsource-variable/cormorant-garamond": "^6.0.2",
+    "@fontsource-variable/inter": "^6.0.2",
+    "astro": "^7.5.5",
+    "decap-cms": "^3.20.0",
+    "three": "^0.188.0"
+  },
+  "devDependencies": {
+    "@types/three": "^0.188.0",
+    "decap-server": "^3.12.1"
+  }
+}

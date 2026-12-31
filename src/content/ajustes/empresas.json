@@ -1,0 +1,109 @@
+{
+  "activa": true,
+  "titular": "Invierte en la salud de *tu equipo.*",
+  "entradilla": "¿Los reconocimientos médicos de tu plantilla muestran colesterol alto, glucosa elevada, sobrepeso o tensión alta? ¿Te preocupan las bajas? Llevo la educación para la salud a tu empresa con talleres que ayudan a tus trabajadores a entender su salud y a cuidarla.",
+  "boton": "Pide tu propuesta",
+  "problemas_titulo": "Lo que *preocupa* a las empresas",
+  "problemas_texto": "Muchos de los problemas que aparecen en los reconocimientos y en las bajas tienen relación con la alimentación, la actividad física, el descanso y el estrés.",
+  "problemas": [
+    {
+      "titulo": "Valores alterados",
+      "texto": "Colesterol, glucosa y triglicéridos fuera de rango que se repiten cada año."
+    },
+    {
+      "titulo": "Riesgo cardiovascular",
+      "texto": "Hipertensión, tabaco y sedentarismo que se suman con los años."
+    },
+    {
+      "titulo": "Sobrepeso y obesidad",
+      "texto": "Hábitos de alimentación difíciles de cambiar sin información fiable."
+    },
+    {
+      "titulo": "Bajas y absentismo",
+      "texto": "Problemas de salud que restan bienestar a las personas y continuidad al equipo."
+    },
+    {
+      "titulo": "Estrés y mal sueño",
+      "texto": "Cansancio acumulado que afecta a la concentración y al ánimo."
+    },
+    {
+      "titulo": "Menopausia en silencio",
+      "texto": "Síntomas que afectan a muchas profesionales y de los que casi nunca se habla."
+    }
+  ],
+  "servicios_titulo": "Formación en salud *para tu plantilla*",
+  "servicios_texto": "Talleres en tu empresa, presenciales u online, para mejorar la salud de tus trabajadores con información rigurosa y fácil de aplicar.",
+  "servicios": [
+    {
+      "titulo": "Educación para la salud",
+      "texto": "Sesiones prácticas sobre los problemas de salud más frecuentes en la plantilla: cómo prevenirlos y cuándo consultar."
+    },
+    {
+      "titulo": "Educación nutricional",
+      "texto": "Qué comer en la jornada laboral, cómo leer etiquetas y cómo organizar menús sencillos, sin dietas milagro."
+    },
+    {
+      "titulo": "Coaching de salud en grupo",
+      "texto": "Ciclos de varias sesiones con objetivos comunes para que los cambios de hábitos se mantengan en el tiempo."
+    },
+    {
+      "titulo": "Charlas y jornadas",
+      "texto": "Conferencias de salud para jornadas de empresa, semanas de bienestar o planes de igualdad."
+    }
+  ],
+  "temas_titulo": "Temas *para empezar*",
+  "temas": [
+    {
+      "titulo": "Corazón sano en el trabajo",
+      "texto": "Colesterol, tensión y glucosa explicados con claridad, y los hábitos que más los mejoran.",
+      "duracion": ""
+    },
+    {
+      "titulo": "Comer bien en la jornada laboral",
+      "texto": "Desayunos, túpers y snacks que dan energía, con ideas que se pueden aplicar desde mañana.",
+      "duracion": ""
+    },
+    {
+      "titulo": "Peso saludable sin dietas milagro",
+      "texto": "Por qué cuesta tanto y qué cambios funcionan de verdad a largo plazo.",
+      "duracion": ""
+    },
+    {
+      "titulo": "Menopausia en el trabajo",
+      "texto": "Entenderla, normalizarla y saber cuándo consultar. Útil también para mandos y equipos.",
+      "duracion": ""
+    },
+    {
+      "titulo": "Dormir mejor para rendir mejor",
+      "texto": "Estrés, hormonas y descanso, con hábitos sencillos para recuperar el sueño.",
+      "duracion": ""
+    },
+    {
+      "titulo": "Muévete más, trabaja mejor",
+      "texto": "Sedentarismo, pausas activas y ergonomía básica en la oficina y el teletrabajo.",
+      "duracion": ""
+    }
+  ],
+  "temas_nota": "¿Buscas otro tema? Diseño el taller a medida según las necesidades de tu plantilla.",
+  "pasos_titulo": "De la primera llamada *al taller*",
+  "pasos": [
+    {
+      "titulo": "Me cuentas qué necesitas",
+      "texto": "Tu plantilla, los temas que te preocupan y las fechas."
+    },
+    {
+      "titulo": "Te envío una propuesta",
+      "texto": "A medida y sin compromiso."
+    },
+    {
+      "titulo": "Impartimos el taller",
+      "texto": "En tu empresa u online, con tiempo para preguntas."
+    },
+    {
+      "titulo": "Material para casa",
+      "texto": "Cada participante se lleva una guía práctica descargable."
+    }
+  ],
+  "cierre_titulo": "Cuidar la salud de tu equipo también es *cuidar tu empresa.*",
+  "cierre_texto": "Escríbeme contándome cuántas personas sois y qué te gustaría trabajar. Te respondo con una propuesta a medida."
+}

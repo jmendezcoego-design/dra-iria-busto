@@ -1,0 +1,34 @@
+{
+  "titular": "Medicina que *se entiende.*",
+  "entradilla": "Salud familiar, sin mitos. La Dra. Iria Busto, médica, enfermera y dietista-nutricionista, te la explica de forma clara, cercana y con evidencia.",
+  "boton": "Explorar los artículos",
+  "capas_titulo": "Capa a capa, *hasta lo esencial.*",
+  "capas": "Cada artículo separa lo que está demostrado, lo que aún se estudia y cuándo conviene consultar.",
+  "presentacion_titulo": "Hola, *soy Iria*",
+  "presentacion": "Llevo más de 20 años en la sanidad y he visto la salud desde muchos lados: junto a la cama del paciente, en atención primaria, en la salud laboral y en las aulas. En ese camino aprendí algo sencillo: cuando entendemos lo que nos pasa, nos cuidamos mejor.",
+  "credenciales": "Médica, enfermera y dietista-nutricionista. Col. Médicos 15/3607721.",
+  "lecturas_titulo": "Para leer *con calma*",
+  "temas_titulo": "¿Qué te *preocupa?*",
+  "diccionario_titulo": "Diccionario *médico a español*",
+  "diccionario": "Palabras que aparecen en un informe o en una analítica, traducidas.",
+  "proposito_titulo": "Precaución sí, *miedo no.*",
+  "proposito": "Informar sin alarmar, para que decidas con criterio. Estas son las reglas de cada artículo.",
+  "principios": [
+    {
+      "titulo": "Las fuentes, a la vista",
+      "texto": "Cada artículo enlaza los estudios y las instituciones en los que se apoya."
+    },
+    {
+      "titulo": "Lo sólido, separado de lo que aún se estudia",
+      "texto": "Verás qué está demostrado, qué se asocia y qué sigue en estudio."
+    },
+    {
+      "titulo": "Con fecha de revisión",
+      "texto": "La medicina cambia. Cada texto dice cuándo se publicó y cuándo se revisó."
+    },
+    {
+      "titulo": "Cuándo pedir ayuda",
+      "texto": "Si algo necesita la valoración de un profesional, el artículo lo dice."
+    }
+  ]
+}

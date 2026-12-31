@@ -1,0 +1,7 @@
+---
+// Envuelve texto del CMS: enlaza las citas [1] y señala lo pendiente.
+import { citar, marcar } from '../lib/contenido';
+const { referencias = 0 } = Astro.props;
+const html = marcar(citar(await Astro.slots.render('default'), referencias));
+---
+<div class="prosa" set:html={html} />

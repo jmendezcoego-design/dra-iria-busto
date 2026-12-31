@@ -1,0 +1,78 @@
+---
+import { Image } from 'astro:assets';
+import { getEntry } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import Escena3D from '../components/Escena3D.astro';
+import Retrato from '../components/Retrato.astro';
+import equipo from '../assets/escultura/equipo.webp';
+import e from '../content/ajustes/empresas.json';
+import contacto from '../content/ajustes/contacto.json';
+import general from '../content/ajustes/general.json';
+import { liso, realce } from '../lib/contenido';
+const sobre = (await getEntry('paginas', 'sobre'))!.data;
+const correo = `mailto:${contacto.email}?subject=${encodeURIComponent('Propuesta de taller para mi empresa')}`;
+const datos = [{ '@type': 'Service', name: 'Talleres de educación para la salud en empresas', description: e.servicios_texto, provider: { '@type': 'Person', name: general.nombre }, hasOfferCatalog: { '@type': 'OfferCatalog', name: 'Talleres', itemListElement: e.temas.map((t) => ({ '@type': 'Offer', itemOffered: { '@type': 'Service', name: t.titulo, description: t.texto } })) } }];
+---
+<Base titulo="Talleres de salud para empresas" descripcion={e.servicios_texto} datos={datos} noindex={!e.activa}>
+  <section class="emp-hero ancho">
+    <div>
+      <h1 set:html={realce(e.titular)} />
+      <p class="grande">{e.entradilla}</p>
+      <p class="acciones"><a class="boton" href="#propuesta">{e.boton}</a><a href="#talleres">Ver talleres</a></p>
+    </div>
+    <Escena3D modelo="equipo"><Image src={equipo} alt="Ocho esferas de vidrio de distintos tamaños, cada una con un núcleo de oro." widths={[600, 1000, 1440]} sizes="(min-width: 900px) 50vw, 100vw" loading="eager" /></Escena3D>
+  </section>
+
+  <section class="emp-problemas ancho">
+    <h2 set:html={realce(e.problemas_titulo)} />
+    <p class="grande">{e.problemas_texto}</p>
+    <dl>{e.problemas.map((p) => <div><dt>{p.titulo}</dt><dd>{p.texto}</dd></div>)}</dl>
+  </section>
+
+  <section class="emp-servicios">
+    <div class="ancho">
+      <div><h2 set:html={realce(e.servicios_titulo)} /><p class="grande">{e.servicios_texto}</p></div>
+      <dl>{e.servicios.map((p) => <div><dt>{p.titulo}</dt><dd>{p.texto}</dd></div>)}</dl>
+    </div>
+  </section>
+
+  <section class="emp-temas ancho" id="talleres">
+    <h2 set:html={realce(e.temas_titulo)} />
+    <ul>{e.temas.map((t) => <li><h3>{t.titulo}</h3><p>{t.texto}{t.duracion && <span>{t.duracion}</span>}</p></li>)}</ul>
+    <p>{e.temas_nota}</p>
+  </section>
+
+  <section class="presentacion ancho emp-quien">
+    <Retrato foto={sobre.foto} alt={sobre.foto_alt} />
+    <div>
+      <h2>Médica, enfermera <em>y dietista-nutricionista</em></h2>
+      <p class="grande">Más de 20 años en la sanidad. Enfermera especialista en Enfermería del Trabajo.</p>
+      <p><a href="/sobre/">Formación y experiencia</a></p>
+    </div>
+  </section>
+
+  <section class="emp-pasos ancho">
+    <h2 set:html={realce(e.pasos_titulo)} />
+    <ol role="list">{e.pasos.map((p) => <li><h3>{p.titulo}</h3><p>{p.texto}</p></li>)}</ol>
+  </section>
+
+  <section class="emp-cierre" id="propuesta">
+    <div class="ancho">
+      <div><h2 set:html={realce(e.cierre_titulo)} /><p class="grande">{e.cierre_texto}</p></div>
+      <div>
+        <p class="correo">{contacto.email}</p>
+        <p class="acciones"><a class="boton" href={correo} aria-label={`Escribir un correo a ${contacto.email}`}>Escribir correo</a><button class="enlace" type="button" data-copiar={contacto.email}>Copiar dirección</button></p>
+        <p role="status"></p>
+        <p>Talleres divulgativos y grupales, que no sustituyen la consulta médica individual.</p>
+      </div>
+    </div>
+  </section>
+</Base>
+<script>
+  const b = document.querySelector<HTMLButtonElement>('[data-copiar]')!;
+  b.addEventListener('click', async () => {
+    const estado = b.closest('div')!.querySelector('[role=status]')!;
+    try { await navigator.clipboard.writeText(b.dataset.copiar!); estado.textContent = 'Dirección copiada'; }
+    catch { estado.textContent = 'No se ha podido copiar. Selecciona la dirección y cópiala.'; }
+  });
+</script>

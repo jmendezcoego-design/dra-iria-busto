@@ -1,0 +1,12 @@
+---
+// Una pieza 3D que se puede girar. Dentro va la imagen fija, que queda si no hay 3D.
+interface Props { modelo: string }
+const { modelo } = Astro.props;
+---
+<div class="escena" data-modelo={modelo}>
+  <slot />
+  <canvas aria-hidden="true"></canvas>
+  <div class="mando" role="slider" tabindex="0" aria-label="Girar la pieza en 3D" aria-valuemin="-180" aria-valuemax="180" aria-valuenow="0" aria-valuetext="0 grados" hidden></div>
+  <span class="pista-giro" aria-hidden="true">Arrastra para girar</span>
+</div>
+<script src="../scripts/escena.ts"></script>

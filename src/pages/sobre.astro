@@ -1,0 +1,36 @@
+---
+import { getEntry, render } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import Retrato from '../components/Retrato.astro';
+import Prosa from '../components/Prosa.astro';
+import general from '../content/ajustes/general.json';
+import redes from '../content/ajustes/redes.json';
+import { marcarTexto } from '../lib/contenido';
+const p = (await getEntry('paginas', 'sobre'))!;
+const d = p.data;
+const { Content } = await render(p);
+const otras = redes.otras as { nombre: string; enlace: string }[];
+const persona = { '@type': 'ProfilePage', mainEntity: { '@type': 'Person', name: general.nombre, jobTitle: 'Médica, enfermera y dietista-nutricionista', knowsLanguage: ['es', 'gl', 'ca', 'en'], alumniOf: d.titulaciones.filter((t) => t.lugar).map((t) => ({ '@type': 'CollegeOrUniversity', name: t.lugar })), sameAs: [redes.instagram, ...otras.map((o) => o.enlace)] } };
+---
+<Base titulo="Sobre mí" descripcion={`Quién es la ${general.nombre} y cuál es su formación.`} datos={[persona]}>
+  <div class="ancho pagina sobre">
+    <header>
+      <h1>{d.titulo}</h1>
+      <p class="grande" set:html={marcarTexto(d.entradilla)} />
+      <p set:html={marcarTexto(d.numero_colegiado)} />
+    </header>
+    <Retrato foto={d.foto} alt={d.foto_alt} prioridad />
+    <div class="sobre-texto">
+      <Prosa><Content /></Prosa>
+      {d.titulaciones.length > 0 && <><h2>Formación</h2>
+        <ul class="hitos">{d.titulaciones.map((x) => <li><span class="anio">{x.anio}</span><span><strong>{x.titulo}</strong>{x.lugar && <span>{x.lugar}</span>}{x.enlace && <a href={x.enlace} rel="noopener">Comprobar</a>}</span></li>)}</ul></>}
+      {d.experiencia.length > 0 && <><h2>Experiencia</h2><ul class="simple">{d.experiencia.map((x) => <li>{x}</li>)}</ul></>}
+      {d.idiomas && <><h2>Idiomas</h2><p>{d.idiomas}</p></>}
+      <h2>Perfiles</h2>
+      <ul class="perfiles">
+        <li><a href={redes.instagram} rel="me noopener">Instagram, {redes.instagram_usuario}</a></li>
+        {otras.map((r) => <li><a href={r.enlace} rel="me noopener">{r.nombre}</a></li>)}
+      </ul>
+    </div>
+  </div>
+</Base>

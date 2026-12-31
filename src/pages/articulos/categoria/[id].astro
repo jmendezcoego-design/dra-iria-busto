@@ -1,0 +1,17 @@
+---
+import Base from '../../../layouts/Base.astro';
+import Listado from '../../../components/Listado.astro';
+import { getArticulos, getCategorias } from '../../../lib/contenido';
+export async function getStaticPaths() {
+  const articulos = await getArticulos();
+  return (await getCategorias()).map((c) => ({ params: { id: c.id }, props: { c, articulos: articulos.filter((a) => a.data.categoria === c.id) } }));
+}
+const { c, articulos } = Astro.props;
+---
+<Base titulo={c.data.nombre} descripcion={c.data.descripcion}>
+  <div class="ancho pagina">
+    <h1>{c.data.nombre}</h1>
+    <p class="grande">{c.data.descripcion}</p>
+    <Listado articulos={articulos} actual={c.id} />
+  </div>
+</Base>
